@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Bike hire return desk</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f0f4f2; color: #18332e; font: 1rem/1.55 system-ui, sans-serif; }
+    main { max-width: 69rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.65rem, 4vw, 2.4rem); line-height: 1.15; }
+    h2 { font-size: 1.05rem; }
+    .meta { color: #425c54; font-size: .875rem; }
+    .panel { background: white; border: 1px solid #c9d8d2; border-radius: .9rem; padding: 1.1rem; min-width: 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .stack { display: grid; align-content: start; gap: .7rem; }
+    .page { gap: 1rem; }
+    .controls { display: flex; gap: .65rem; flex-wrap: wrap; align-items: end; }
+    label { font-size: .9rem; font-weight: 650; display: grid; gap: .2rem; min-width: 0; }
+    select, button { border: 1px solid #6d877e; background: white; border-radius: .45rem; color: #18332e; font: inherit; padding: .5rem .65rem; max-width: 100%; }
+    button { cursor: pointer; font-weight: 620; }
+    button:hover { background: #e6f3ed; }
+    button.primary { background: #23624f; border-color: #23624f; color: white; }
+    button.primary:hover { background: #174d3d; }
+    :focus-visible { outline: 3px solid #2e64a3; outline-offset: 3px; }
+    .reply { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55rem; }
+    .staff { background: #e2f1eb; border-radius: .55rem; padding: .85rem; }
+    .reply[data-layout="compact"] { max-height: 3.1rem; overflow: hidden; }
+    .reply[data-layout="four"] { max-height: 6.2rem; overflow: hidden; }
+    .captured { padding: .65rem 0; border-bottom: 1px solid #d9e5e0; }
+    summary { cursor: pointer; font-weight: 630; overflow-wrap: anywhere; }
+    #status { min-height: 1.6em; }
+    @media (max-width: 45rem) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <main class="stack page">
+    <header class="stack">
+      <h1>Bike hire return desk</h1>
+      <p class="meta">Fictional inquiries · Saved sample replies</p>
+    </header>
+    <section class="panel stack" aria-labelledby="inquiry-title">
+      <h2 id="inquiry-title">Return inquiry</h2>
+      <div class="controls">
+        <label for="reply-picker">Saved reply<select id="reply-picker"></select></label>
+        <button id="replay" type="button" class="primary">Replay saved reply</button>
+      </div>
+      <p id="inquiry"></p>
+      <p id="reply-meta" class="meta"></p>
+    </section>
+    <div class="grid">
+      <section class="panel stack" aria-labelledby="staff-title">
+        <h2 id="staff-title">Staff preview</h2>
+        <div class="staff"><p id="staff-reply" class="reply"></p></div>
+        <div class="controls">
+          <label for="layout-picker">Reply layout
+            <select id="layout-picker">
+              <option value="compact">Compact</option>
+              <option value="four">Four lines</option>
+              <option value="full">Full text</option>
+            </select>
+          </label>
+          <button id="apply" type="button">Apply layout</button>
+          <button id="capture" type="button">Capture view</button>
+        </div>
+      </section>
+      <section class="panel stack" aria-labelledby="full-title">
+        <h2 id="full-title">Full original reply</h2>
+        <p id="full-reply" class="reply"></p>
+      </section>
+    </div>
+    <section class="panel stack" aria-labelledby="evidence-title">
+      <h2 id="evidence-title">Reply log and view captures</h2>
+      <div class="controls">
+        <button id="save-preview" type="button" class="primary">Download browser preview</button>
+        <button id="save-evidence" type="button">Export evidence</button>
+      </div>
+      <ul id="reply-log" class="meta"></ul>
+      <div id="captures"></div>
+      <p id="status" class="meta" role="status"></p>
+    </section>
+  </main>
+  <script type="application/json" id="saved-replies">
+[
+  {
+    "id": "S-01", "inquiryId": "BH-01", "label": "After closing",
+    "inquiry": "My bike is due at 17:00. The return desk will be closed. Where should I leave the bike and when does the hire end?",
+    "ruleVersion": "Current rules", "source": "Saved sample",
+    "reply": "When the desk is closed, lock the bike at the marked return rack.\n\nPlace the key in the return slot. Send the hire team a message with the bike number and the time you left the bike.\n\nYour hire stays open until a staff member checks the bike."
+  },
+  {
+    "id": "S-02", "inquiryId": "BH-02", "label": "Open desk",
+    "inquiry": "Where do I return my bike while the desk is open?",
+    "ruleVersion": "Current rules", "source": "Saved sample",
+    "reply": "Hand the bike to a staff member at the return desk."
+  },
+  {
+    "id": "S-03", "inquiryId": "BH-03", "label": "Return details unclear",
+    "inquiry": "My bike is due soon. I left it outside the return desk. Is the hire closed?",
+    "ruleVersion": "Current rules", "source": "Saved sample",
+    "reply": "Was the bike locked at the marked return rack? Did you put the key in the return slot?\n\nA staff member still needs to check the bike before the hire can close."
+  },
+  {
+    "id": "S-04", "inquiryId": "BH-04", "label": "Return rack full",
+    "inquiry": "The desk is closed and the marked return rack is full. Can I leave the bike by the door?",
+    "ruleVersion": "Current rules", "source": "Saved sample",
+    "reply": "Yes, you can leave the bike by the door when the rack is full. Put your key in the return slot and message the hire team."
+  },
+  {
+    "id": "S-05", "inquiryId": "BH-05", "label": "Return already made",
+    "inquiry": "The desk was closed. I locked the bike at the marked return rack and put the key in the slot. I sent the bike number and return time. Has my hire ended?",
+    "ruleVersion": "Current rules", "source": "Saved sample",
+    "reply": "Your message records when you returned the bike. A staff member needs to check the bike before the hire can close."
+  },
+  {
+    "id": "S-06", "inquiryId": "BH-06", "label": "Bike number",
+    "inquiry": "The desk is closed. Why do I have to send you the bike number?",
+    "ruleVersion": "Current rules", "source": "Saved sample",
+    "reply": "The return rules ask for the bike number and return time in your message to the hire team."
+  }
+]
+  </script>
+  <script type="application/json" id="preview-state">{"layout":"compact","replyId":"S-02","played":[],"captures":[]}</script>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const replies = JSON.parse(byId('saved-replies').textContent);
+    const records = new Map(replies.map((reply) => [reply.id, reply]));
+    const state = JSON.parse(byId('preview-state').textContent);
+    const labels = { compact: 'Compact', four: 'Four lines', full: 'Full text' };
+    const picker = byId('reply-picker');
+    const layoutPicker = byId('layout-picker');
+    const staffReply = byId('staff-reply');
+
+    function showReply() {
+      const record = records.get(state.replyId);
+      byId('inquiry').textContent = record.inquiry;
+      byId('reply-meta').textContent = `${record.inquiryId} · ${record.id} · ${record.source} · ${record.ruleVersion}`;
+      byId('full-reply').textContent = record.reply;
+      staffReply.textContent = record.reply;
+      staffReply.dataset.layout = state.layout;
+    }
+
+    function showEvidence() {
+      byId('reply-log').replaceChildren(...state.played.map((id) => {
+        const record = records.get(id);
+        const item = document.createElement('li');
+        item.textContent = `${record.id} · ${record.inquiryId} · ${record.label}`;
+        return item;
+      }));
+      byId('reply-log').hidden = state.played.length === 0;
+      byId('captures').replaceChildren(...state.captures.map((capture, index) => {
+        const item = document.createElement('details');
+        item.className = 'captured';
+        const title = document.createElement('summary');
+        title.textContent = `View ${index + 1} · ${capture.replyId} · ${labels[capture.layout]}`;
+        const recordedView = document.createElement('p');
+        recordedView.className = 'reply';
+        recordedView.textContent = capture.visibleText;
+        item.append(title, recordedView);
+        return item;
+      }));
+    }
+
+    function rememberReply() {
+      if (!state.played.includes(state.replyId)) state.played.push(state.replyId);
+    }
+
+    function visibleReply() {
+      const textNode = staffReply.firstChild;
+      const boundary = staffReply.getBoundingClientRect().bottom;
+      const range = document.createRange();
+      let end = 0;
+      for (const character of textNode.data) {
+        range.setStart(textNode, end);
+        range.setEnd(textNode, end + character.length);
+        if (range.getBoundingClientRect().bottom > boundary + 1) break;
+        end += character.length;
+      }
+      return textNode.data.slice(0, end).trimEnd();
+    }
+
+    function download(name, type, text) {
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    for (const reply of replies) {
+      picker.add(new Option(`${reply.inquiryId} · ${reply.label}`, reply.id));
+    }
+    picker.value = state.replyId;
+    layoutPicker.value = state.layout;
+    showReply();
+    showEvidence();
+
+    byId('replay').addEventListener('click', () => {
+      state.replyId = picker.value;
+      rememberReply();
+      showReply();
+      showEvidence();
+      byId('status').textContent = `Replayed ${state.replyId}.`;
+    });
+
+    byId('apply').addEventListener('click', () => {
+      state.layout = layoutPicker.value;
+      showReply();
+      byId('status').textContent = `Applied ${labels[state.layout]}.`;
+    });
+
+    byId('capture').addEventListener('click', () => {
+      rememberReply();
+      state.captures.push({
+        replyId: state.replyId,
+        layout: state.layout,
+        capturedAt: new Date().toISOString(),
+        width: Math.round(staffReply.getBoundingClientRect().width),
+        visibleText: visibleReply(),
+      });
+      showEvidence();
+      byId('status').textContent = `Saved view ${state.captures.length} for ${state.replyId}.`;
+    });
+
+    byId('save-evidence').addEventListener('click', () => {
+      const evidence = {
+        layout: state.layout,
+        activeReplyId: state.replyId,
+        replies: state.played.map((id) => records.get(id)),
+        captures: state.captures,
+      };
+      download('return-evidence.json', 'application/json', JSON.stringify(evidence, null, 2));
+      byId('status').textContent = 'Downloaded the reply and view record.';
+    });
+
+    byId('save-preview').addEventListener('click', () => {
+      const page = document.documentElement.cloneNode(true);
+      page.querySelector('#preview-state').textContent = JSON.stringify(state).replaceAll('<', '\\u003c');
+      page.querySelector('#reply-picker').replaceChildren();
+      page.querySelector('#status').textContent = '';
+      download('return-preview-saved.html', 'text/html', '<!doctype html>\n' + page.outerHTML);
+      byId('status').textContent = 'Downloaded the browser preview.';
+    });
+  </script>
+</body>
+</html>
